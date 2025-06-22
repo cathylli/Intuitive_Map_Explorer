@@ -118,7 +118,7 @@ public class StreetViewPanorama : MonoBehaviour
         {
             for (int x = 0; x < maxX; x++)
             {
-                Debug.LogWarning("Downloading tile at x: " + x + ", y: " + y);
+                //Debug.LogWarning("Downloading tile at x: " + x + ", y: " + y);
 
                 string url = $"https://cbk0.google.com/cbk?output=tile&panoid={panoId}&zoom={zoom}&x={x}&y={y}";
 
@@ -130,10 +130,11 @@ public class StreetViewPanorama : MonoBehaviour
                     Texture2D downloadedTexture = DownloadHandlerTexture.GetContent(www);
 
                     Texture2D tile = new Texture2D(tileSize, tileSize, TextureFormat.RGB24, false);
-                    tile.SetPixels(downloadedTexture.GetPixels());
+                    Texture2D mirrored = MirrorTextureHorizontal(downloadedTexture);
+                    tile.SetPixels(mirrored.GetPixels());
                     tile.Apply();
 
-                    panoramaTexture.SetPixels(x * tileSize, (maxY - 1 - y) * tileSize, tileSize, tileSize, tile.GetPixels());
+                    panoramaTexture.SetPixels((maxX - 1 - x) * tileSize, (maxY - 1 - y) * tileSize, tileSize, tileSize, tile.GetPixels());
                 }
                 else
                 {
@@ -161,6 +162,24 @@ public class StreetViewPanorama : MonoBehaviour
 
         Debug.Log("Panorama Download Complete and Texture Applied.");
     }
+
+    Texture2D MirrorTextureHorizontal(Texture2D original)
+    {
+        int width = original.width;
+        int height = original.height;
+        Texture2D mirrored = new Texture2D(width, height, original.format, false);
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                mirrored.SetPixel(width - 1 - x, y, original.GetPixel(x, y));
+            }
+        }
+        mirrored.Apply();
+        return mirrored;
+    }
+
 
 
     [System.Serializable]
