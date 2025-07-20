@@ -1,0 +1,208 @@
+using UnityEngine;
+using UnityEngine.Networking;
+using System.Collections;
+using System; // Für Exception (falls nicht schon vorhanden)
+
+public class StreetViewPanorama : MonoBehaviour
+{
+
+    public double latitude = 48.67581885869637; 
+    public double longitude = 7.701192981003878;
+    public int radius = 500;
+
+    string apiKey = "REDACTED_GOOGLE_API_KEY________________"; 
+    public string panoId; 
+    public Material panoramaMaterial;
+
+    int tileSize = 512;
+    int zoom = 3;
+    public int maxX = 8; 
+    public int maxY = 4; 
+
+    Texture2D panoramaTexture;
+
+    void Start()
+    {
+        // Werte aus dem LocationManager lesen (falls vorhanden)
+        if (StreetViewLocationManager.Instance != null)
+        {
+            latitude = StreetViewLocationManager.Instance.latitude;
+            longitude = StreetViewLocationManager.Instance.longitude;
+        }
+        Debug.Log($"Lade StreetView für Lat: {latitude}, Lng: {longitude}");
+        StartCoroutine(GetStreetViewMetadataAndDownloadPanorama());
+    }
+
+    IEnumerator GetStreetViewMetadataAndDownloadPanorama()
+    {
+        string metadataUrl = $"https://maps.googleapis.com/maps/api/streetview/metadata?location={latitude},{longitude}&radius={radius}&key={apiKey}";
+        // Optional: Einen Radius hinzufügen, um die Chance zu erhöhen, ein Panorama zu finden
+        // string metadataUrl = $"https://maps.googleapis.com/maps/api/streetview/metadata?location={latitude},{longitude}&radius=500&key={apiKey}";
+
+
+        Debug.Log("Abrufen der Pano ID von: " + metadataUrl);
+        UnityWebRequest wwwMetadata = UnityWebRequest.Get(metadataUrl);
+        
+        yield return wwwMetadata.SendWebRequest(); 
+
+        bool shouldStartDownloadPanorama = false; 
+
+        if (wwwMetadata.result == UnityWebRequest.Result.Success)
+        {
+            string json = wwwMetadata.downloadHandler.text;
+            Debug.Log("JSON Response für Metadaten: " + json);
+
+            try
+            {
+                // Verwendung der erweiterten StreetViewMetadata Klasse
+                StreetViewMetadata metadata = JsonUtility.FromJson<StreetViewMetadata>(json);
+                if (metadata.status == "OK")
+                {
+                    this.panoId = metadata.pano_id; 
+                    Debug.Log("Erfolgreich Pano ID abgerufen: " + this.panoId);
+                    shouldStartDownloadPanorama = true; 
+                }
+                else
+                {
+                    Debug.LogError("Fehler beim Abrufen der Pano ID (Status): " + metadata.status);
+                    if (!string.IsNullOrEmpty(metadata.error_message)) {
+                        Debug.LogError("API Error Message: " + metadata.error_message);
+                    }
+                    if (!string.IsNullOrEmpty(this.panoId)) { 
+                        Debug.LogWarning("Verwende vorhandene Pano ID (Fallback), da Metadaten-Abruf fehlgeschlagen: " + this.panoId);
+                        shouldStartDownloadPanorama = true; 
+                    } else {
+                         Debug.LogError("Keine Pano ID verfügbar. Abbruch des Panorama-Downloads.");
+                    }
+                }
+            }
+            catch (ArgumentException e) 
+            {
+                Debug.LogError("Fehler beim Parsen des Metadaten-JSON: " + e.Message);
+                 if (!string.IsNullOrEmpty(this.panoId)) {
+                    Debug.LogWarning("Verwende vorhandene Pano ID, da Parsing fehlgeschlagen: " + this.panoId);
+                    shouldStartDownloadPanorama = true;
+                } else {
+                    Debug.LogError("Keine Pano ID verfügbar nach Parsing-Fehler. Abbruch des Panorama-Downloads.");
+                }
+            }
+        }
+        else
+        {
+            Debug.LogError("Fehler beim UnityWebRequest für Metadaten: " + wwwMetadata.error);
+             if (!string.IsNullOrEmpty(this.panoId)) {
+                Debug.LogWarning("Verwende vorhandene Pano ID, da Download fehlgeschlagen: " + this.panoId);
+                shouldStartDownloadPanorama = true;
+            } else {
+                Debug.LogError("Keine Pano ID verfügbar nach Download-Fehler. Abbruch des Panorama-Downloads.");
+            }
+        }
+
+        if (shouldStartDownloadPanorama)
+        {
+            yield return StartCoroutine(DownloadPanorama());
+        }
+        else
+        {
+            Debug.Log("DownloadPanorama wurde nicht gestartet, da keine gültige Pano ID gefunden wurde.");
+        }
+    }
+
+    IEnumerator DownloadPanorama()
+    {
+        if (string.IsNullOrEmpty(panoId))
+        {
+            Debug.LogError("DownloadPanorama kann nicht starten: Keine Pano ID verfügbar.");
+            yield break;
+        }
+        int width = tileSize * maxX;
+        int height = tileSize * maxY;
+        panoramaTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
+        panoramaTexture.wrapMode = TextureWrapMode.Repeat;
+
+        for (int y = 0; y < maxY; y++)
+        {
+            for (int x = 0; x < maxX; x++)
+            {
+                //Debug.LogWarning("Downloading tile at x: " + x + ", y: " + y);
+
+                string url = $"https://cbk0.google.com/cbk?output=tile&panoid={panoId}&zoom={zoom}&x={x}&y={y}";
+
+                UnityWebRequest www = UnityWebRequestTexture.GetTexture(url);
+                yield return www.SendWebRequest();
+
+                if (www.result == UnityWebRequest.Result.Success)
+                {
+                    Texture2D downloadedTexture = DownloadHandlerTexture.GetContent(www);
+
+                    Texture2D tile = new Texture2D(tileSize, tileSize, TextureFormat.RGB24, false);
+                    Texture2D mirrored = MirrorTextureHorizontal(downloadedTexture);
+                    tile.SetPixels(mirrored.GetPixels());
+                    tile.Apply();
+
+                    panoramaTexture.SetPixels((maxX - 1 - x) * tileSize, (maxY - 1 - y) * tileSize, tileSize, tileSize, tile.GetPixels());
+                }
+                else
+                {
+                    Debug.LogError("Download error: " + www.error + " URL: " + url);
+                }
+            }
+        }
+        panoramaTexture.Apply();
+        
+        Renderer renderer = GetComponent<Renderer>();
+        if (renderer == null)
+        {
+            Debug.LogError("No Renderer component found on this GameObject.");
+            yield break;
+        }
+
+        if (panoramaMaterial == null)
+        {
+            Debug.LogError("Panorama Material is not assigned.");
+            yield break;
+        }
+
+        renderer.material = panoramaMaterial;
+        panoramaMaterial.mainTexture = panoramaTexture;
+
+        Debug.Log("Panorama Download Complete and Texture Applied.");
+    }
+
+    Texture2D MirrorTextureHorizontal(Texture2D original)
+    {
+        int width = original.width;
+        int height = original.height;
+        Texture2D mirrored = new Texture2D(width, height, original.format, false);
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                mirrored.SetPixel(width - 1 - x, y, original.GetPixel(x, y));
+            }
+        }
+        mirrored.Apply();
+        return mirrored;
+    }
+
+
+
+    [System.Serializable]
+    public class StreetViewMetadata
+    {
+        public string status;
+        public string pano_id;
+        public string copyright; 
+        public string date; 
+        public Location location;
+        public string error_message;
+    }
+
+    [System.Serializable]
+    public class Location
+    {
+        public double lat;
+        public double lng;
+    }
+}
