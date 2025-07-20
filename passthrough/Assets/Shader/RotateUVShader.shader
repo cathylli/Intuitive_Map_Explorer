@@ -1,9 +1,9 @@
 Shader "Custom/RotateUVShader"
 {
+    
     Properties
     {
         _MainTex ("Texture", 2D) = "white" {}
-        _Rotation ("Rotation", Float) = 0
     }
     SubShader
     {
@@ -31,28 +31,20 @@ Shader "Custom/RotateUVShader"
             };
 
             sampler2D _MainTex;
-            float _Rotation;
 
             v2f vert (appdata v)
             {
                 v2f o;
-                float cosR = cos(_Rotation);
-                float sinR = sin(_Rotation);
-                float2 uvCentered = v.uv - 0.5;
-
-                float2 rotatedUV = float2(
-                    uvCentered.x * cosR - uvCentered.y * sinR,
-                    uvCentered.x * sinR + uvCentered.y * cosR
-                );
-
-                o.uv = rotatedUV + 0.5;
+                o.uv = v.uv;
                 o.vertex = UnityObjectToClipPos(v.vertex);
                 return o;
             }
 
             fixed4 frag (v2f i) : SV_Target
             {
-                return tex2D(_MainTex, i.uv);
+                // UVs an beiden Achsen spiegeln (180° um Y und X)
+                fixed2 rotatedUV = fixed2(1.0 - i.uv.x, 1.0 - i.uv.y);
+                return tex2D(_MainTex, rotatedUV);
             }
             ENDCG
         }

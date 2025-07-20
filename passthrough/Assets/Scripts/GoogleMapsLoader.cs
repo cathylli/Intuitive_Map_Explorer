@@ -13,10 +13,11 @@ public class GoogleMapsLoader : MonoBehaviour
     public int mapWidth = 640;
     public int mapHeight = 640;
     public MeshRenderer targetPlaneRenderer;
+    public CollisionDetector collisionDetector;
 
     void Start()
     {
-        if (string.IsNullOrEmpty(apiKey) || apiKey == "DEIN_API_SCHLUESSEL_HIER")
+        if (string.IsNullOrEmpty(apiKey))
         {
             return;
         }
@@ -32,8 +33,16 @@ public class GoogleMapsLoader : MonoBehaviour
         StartCoroutine(LoadGoogleMapImage());
     }
 
+    private void UpdatecollisionDetectorPosition()
+    {
+        collisionDetector.lat = latitude;
+        collisionDetector.lon = longitude;
+        collisionDetector.zoomLevel = zoomLevel;
+        
+    }
     public IEnumerator LoadGoogleMapImage()
     {
+        UpdatecollisionDetectorPosition();
         string url = $"https://maps.googleapis.com/maps/api/staticmap?" +
                      $"center={latitude},{longitude}" +
                      $"&zoom={zoomLevel}" +
