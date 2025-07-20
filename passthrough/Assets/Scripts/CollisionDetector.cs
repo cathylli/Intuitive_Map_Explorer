@@ -1,5 +1,7 @@
+using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class CollisionDetector : MonoBehaviour
 {
@@ -7,7 +9,7 @@ public class CollisionDetector : MonoBehaviour
     public int zoomLevel = 15;
     public TextMeshProUGUI text;
 
-    public LoadScene loadScene;
+    public String SceneName;
 
     void Start()
     {
@@ -31,8 +33,9 @@ public class CollisionDetector : MonoBehaviour
         );
 
         // gps.x = longitude, gps.y = latitude
-        text.text = $"GPS: {gps.y:F6}, {gps.x:F6}"; // lat, lon Reihenfolge
-        loadScene.Load(gps.y, gps.x); // Call load method with new coordinates
+        CoordinateManager.Instance.SetCoordinates(gps.y, gps.x);
+        text.text = $"GPS: {gps.y:F6}, {gps.x:F6}";
+        SceneManager.LoadScene(SceneName);
     
     }
 }
