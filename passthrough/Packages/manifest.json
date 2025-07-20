@@ -11,7 +11,6 @@
   "dependencies": {
     "com.cesium.unity": "1.16.1",
     "com.meta.xr.sdk.all": "77.0.0",
-    "com.ptc.vuforia.engine": "file:com.ptc.vuforia.engine-11.2.4.tgz",
     "com.unity.ai.navigation": "2.0.7",
     "com.unity.barracuda": "3.0.0",
     "com.unity.collab-proxy": "2.8.2",

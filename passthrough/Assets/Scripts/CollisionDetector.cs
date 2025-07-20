@@ -10,10 +10,12 @@ public class CollisionDetector : MonoBehaviour
     public TextMeshProUGUI text;
 
     public String SceneName;
+    
+    public CoordinateManager coordinateManager;
 
     void Start()
     {
-        text.text = "Hello World!";
+        text.text = "Version 1";
     }
 
     void OnTriggerEnter(Collider other)
@@ -33,7 +35,7 @@ public class CollisionDetector : MonoBehaviour
         );
 
         // gps.x = longitude, gps.y = latitude
-        CoordinateManager.Instance.SetCoordinates(gps.y, gps.x);
+        coordinateManager.SetCoordinates(gps.y, gps.x);
         text.text = $"GPS: {gps.y:F6}, {gps.x:F6}";
         SceneManager.LoadScene(SceneName);
     
