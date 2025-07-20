@@ -9,7 +9,7 @@ Library: /Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64
 --target-framework=NetFramework
 --generate-link-xml=Temp/burst.link.xml
 --temp-folder=/Users/jaro/git/inmaex/passthrough/Temp/Burst
---key-folder=/Applications/Unity/Hub/Editor/6000.0.49f1/PlaybackEngines/AndroidPlayer
+--key-folder=/Applications/Unity/Hub/Editor/6000.0.38f1/PlaybackEngines/AndroidPlayer
 --decode-folder=/Users/jaro/git/inmaex/passthrough/Library/Burst
 --output=/Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
 --pdb-search-paths=Temp/ManagedSymbols/
@@ -124,7 +124,7 @@ Library: /Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64
 --target-framework=NetFramework
 --generate-link-xml=Temp/burst.link.xml
 --temp-folder=/Users/jaro/git/inmaex/passthrough/Temp/Burst
---key-folder=/Applications/Unity/Hub/Editor/6000.0.49f1/PlaybackEngines/AndroidPlayer
+--key-folder=/Applications/Unity/Hub/Editor/6000.0.38f1/PlaybackEngines/AndroidPlayer
 --decode-folder=/Users/jaro/git/inmaex/passthrough/Library/Burst
 --output=/Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
 --pdb-search-paths=Temp/ManagedSymbols/
@@ -240,7 +240,7 @@ Library: /Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64
 --float-mode=Fast
 --generate-link-xml=Temp/burst.link.xml
 --temp-folder=/Users/jaro/git/inmaex/passthrough/Temp/Burst
---key-folder=/Applications/Unity/Hub/Editor/6000.0.49f1/PlaybackEngines/AndroidPlayer
+--key-folder=/Applications/Unity/Hub/Editor/6000.0.38f1/PlaybackEngines/AndroidPlayer
 --decode-folder=/Users/jaro/git/inmaex/passthrough/Library/Burst
 --output=/Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
 --pdb-search-paths=Temp/ManagedSymbols/
@@ -291,7 +291,7 @@ Library: /Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64
 --float-mode=Fast
 --generate-link-xml=Temp/burst.link.xml
 --temp-folder=/Users/jaro/git/inmaex/passthrough/Temp/Burst
---key-folder=/Applications/Unity/Hub/Editor/6000.0.49f1/PlaybackEngines/AndroidPlayer
+--key-folder=/Applications/Unity/Hub/Editor/6000.0.38f1/PlaybackEngines/AndroidPlayer
 --decode-folder=/Users/jaro/git/inmaex/passthrough/Library/Burst
 --output=/Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
 --pdb-search-paths=Temp/ManagedSymbols/
@@ -308,7 +308,7 @@ Library: /Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64
 --target-framework=NetFramework
 --generate-link-xml=Temp/burst.link.xml
 --temp-folder=/Users/jaro/git/inmaex/passthrough/Temp/Burst
---key-folder=/Applications/Unity/Hub/Editor/6000.0.49f1/PlaybackEngines/AndroidPlayer
+--key-folder=/Applications/Unity/Hub/Editor/6000.0.38f1/PlaybackEngines/AndroidPlayer
 --decode-folder=/Users/jaro/git/inmaex/passthrough/Library/Burst
 --output=/Users/jaro/git/inmaex/passthrough/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
 --pdb-search-paths=Temp/ManagedSymbols/
