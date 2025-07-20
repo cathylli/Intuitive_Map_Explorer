@@ -23,11 +23,24 @@ public class StreetViewPanorama : MonoBehaviour
 
     void Start()
     {
-        // Werte aus dem LocationManager lesen (falls vorhanden)
-        if (StreetViewLocationManager.Instance != null)
+        // Werte aus dem CoordinateManager lesen (über Tag)
+        GameObject cmObj = GameObject.FindWithTag("coordinateManager");
+        if (cmObj != null)
         {
-            latitude = StreetViewLocationManager.Instance.latitude;
-            longitude = StreetViewLocationManager.Instance.longitude;
+            CoordinateManager cm = cmObj.GetComponent<CoordinateManager>();
+            if (cm != null)
+            {
+                latitude = cm.latitude;
+                longitude = cm.longitude;
+            }
+            else
+            {
+                Debug.LogWarning("CoordinateManager-Komponente nicht gefunden am Objekt mit Tag 'coordinateManager'.");
+            }
+        }
+        else
+        {
+            Debug.LogWarning("Kein Objekt mit Tag 'coordinateManager' gefunden. Verwende Standardwerte.");
         }
         Debug.Log($"Lade StreetView für Lat: {latitude}, Lng: {longitude}");
         StartCoroutine(GetStreetViewMetadataAndDownloadPanorama());

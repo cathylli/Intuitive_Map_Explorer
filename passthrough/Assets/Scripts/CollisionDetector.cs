@@ -20,6 +20,9 @@ public class CollisionDetector : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
+        // Nur auslösen, wenn das Objekt den Tag "contactPoint" hat
+        if (!other.CompareTag("contactPoint")) return;
+
         // Verwende die Weltposition des kollidierten Objekts
         Vector3 worldHitPoint = other.transform.position;
 
@@ -38,6 +41,5 @@ public class CollisionDetector : MonoBehaviour
         coordinateManager.SetCoordinates(gps.y, gps.x);
         text.text = $"GPS: {gps.y:F6}, {gps.x:F6}";
         SceneManager.LoadScene(SceneName);
-    
     }
 }
