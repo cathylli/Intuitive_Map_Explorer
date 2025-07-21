@@ -121,66 +121,97 @@ public class StreetViewPanorama : MonoBehaviour
         }
     }
 
-    IEnumerator DownloadPanorama()
+   IEnumerator DownloadPanorama()
+{
+    if (string.IsNullOrEmpty(panoId))
     {
-        if (string.IsNullOrEmpty(panoId))
-        {
-            Debug.LogError("DownloadPanorama kann nicht starten: Keine Pano ID verfügbar.");
-            yield break;
-        }
-        int width = tileSize * maxX;
-        int height = tileSize * maxY;
-        panoramaTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
-        panoramaTexture.wrapMode = TextureWrapMode.Repeat;
-
-        for (int y = 0; y < maxY; y++)
-        {
-            for (int x = 0; x < maxX; x++)
-            {
-                //Debug.LogWarning("Downloading tile at x: " + x + ", y: " + y);
-
-                string url = $"https://cbk0.google.com/cbk?output=tile&panoid={panoId}&zoom={zoom}&x={x}&y={y}";
-
-                UnityWebRequest www = UnityWebRequestTexture.GetTexture(url);
-                yield return www.SendWebRequest();
-
-                if (www.result == UnityWebRequest.Result.Success)
-                {
-                    Texture2D downloadedTexture = DownloadHandlerTexture.GetContent(www);
-
-                    Texture2D tile = new Texture2D(tileSize, tileSize, TextureFormat.RGB24, false);
-                    Texture2D mirrored = MirrorTextureHorizontal(downloadedTexture);
-                    tile.SetPixels(mirrored.GetPixels());
-                    tile.Apply();
-
-                    panoramaTexture.SetPixels((maxX - 1 - x) * tileSize, (maxY - 1 - y) * tileSize, tileSize, tileSize, tile.GetPixels());
-                }
-                else
-                {
-                    Debug.LogError("Download error: " + www.error + " URL: " + url);
-                }
-            }
-        }
-        panoramaTexture.Apply();
-        
-        Renderer renderer = GetComponent<Renderer>();
-        if (renderer == null)
-        {
-            Debug.LogError("No Renderer component found on this GameObject.");
-            yield break;
-        }
-
-        if (panoramaMaterial == null)
-        {
-            Debug.LogError("Panorama Material is not assigned.");
-            yield break;
-        }
-
-        renderer.material = panoramaMaterial;
-        panoramaMaterial.mainTexture = panoramaTexture;
-
-        Debug.Log("Panorama Download Complete and Texture Applied.");
+        Debug.LogError("Keine panoId vorhanden.");
+        yield break;
     }
+
+    // 1️⃣ Session Token erstellen
+    string sessUrl = $"https://tile.googleapis.com/v1/createSession?key={apiKey}";
+    string sessBody = "{\"mapType\":\"streetview\",\"language\":\"de-DE\",\"region\":\"DE\"}";
+    UnityWebRequest sessReq = new UnityWebRequest(sessUrl, "POST");
+    byte[] bodyRaw = System.Text.Encoding.UTF8.GetBytes(sessBody);
+    sessReq.uploadHandler = new UploadHandlerRaw(bodyRaw);
+    sessReq.downloadHandler = new DownloadHandlerBuffer();
+    sessReq.SetRequestHeader("Content-Type", "application/json");
+    yield return sessReq.SendWebRequest();
+
+    if (sessReq.result != UnityWebRequest.Result.Success)
+    {
+        Debug.LogError("SessionToken-Fehler: " + sessReq.error);
+        yield break;
+    }
+    var sessJson = JsonUtility.FromJson<SessionResponse>(sessReq.downloadHandler.text);
+    string session = sessJson.session;
+
+    // 2️⃣ Zoom & Tile-Dimensionen berechnen
+    int zoom = this.zoom; // bereits definiert
+    int tilesX = 1 << zoom;
+    int tilesY = 1 << (zoom - 1); // typischerweise halbe Höhe
+    int width = tileSize * tilesX;
+    int height = tileSize * tilesY;
+    panoramaTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
+    panoramaTexture.wrapMode = TextureWrapMode.Clamp;
+
+    // 3️⃣ Jedes Tile herunterladen
+    for (int y = 0; y < tilesY; y++)
+    {
+        for (int x = 0; x < tilesX; x++)
+        {
+            string url = $"https://tile.googleapis.com/v1/streetview/tiles/{zoom}/{x}/{y}"
+                + $"?session={session}&key={apiKey}&panoId={panoId}";
+
+            UnityWebRequest www = UnityWebRequestTexture.GetTexture(url);
+            yield return www.SendWebRequest();
+
+            if (www.result == UnityWebRequest.Result.Success)
+            {
+                Texture2D tile = DownloadHandlerTexture.GetContent(www);
+                panoramaTexture.SetPixels(
+                    x * tileSize,
+                    (tilesY - 1 - y) * tileSize,
+                    tileSize, tileSize,
+                    tile.GetPixels()
+                );
+            }
+            else Debug.LogError($"Tile Fehler: {www.error} bei {url}");
+        }
+    }
+
+    panoramaTexture.Apply();
+
+    // 🎥 Renderer & Material setzen
+    var renderer = GetComponent<Renderer>();
+    if (!renderer)
+    {
+        Debug.LogError("Renderer fehlt.");
+        yield break;
+    }
+    if (!panoramaMaterial)
+    {
+        Debug.LogError("Material fehlt.");
+        yield break;
+    }
+
+    renderer.material = panoramaMaterial;
+    panoramaMaterial.mainTexture = panoramaTexture;
+    Debug.Log("Panorama geladen und an Texture gebunden!");
+}
+
+// Hilfsklasse zum Deserialisieren des Session-Requests
+[Serializable]
+private class SessionResponse
+{
+    public string session;
+    public string expiry;
+    public int tileWidth;
+    public int tileHeight;
+    public string imageFormat;
+}
+
 
     Texture2D MirrorTextureHorizontal(Texture2D original)
     {
