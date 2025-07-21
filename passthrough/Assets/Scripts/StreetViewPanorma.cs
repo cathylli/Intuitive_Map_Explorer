@@ -16,8 +16,8 @@ public class StreetViewPanorama : MonoBehaviour
 
     int tileSize = 512;
     int zoom = 3;
-    private int maxX = 8; 
-    private int maxY = 4; 
+    //private int maxX = 8; 
+    //private int maxY = 4; 
 
     Texture2D panoramaTexture;
 
