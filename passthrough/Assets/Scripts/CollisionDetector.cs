@@ -11,11 +11,14 @@ public class CollisionDetector : MonoBehaviour
 
     public String SceneName;
     
-    public CoordinateManager coordinateManager;
+    private CoordinateManager coordinateManager;
 
     void Start()
     {
         text.text = "Version 1";
+      
+
+
     }
 
     void OnTriggerEnter(Collider other)
@@ -36,6 +39,12 @@ public class CollisionDetector : MonoBehaviour
             640, // textureWidth aus GoogleMapsLoader
             640  // textureHeight aus GoogleMapsLoader
         );
+        
+          GameObject obj = GameObject.FindWithTag("coordinateManager");
+        if (obj != null)
+        {
+            coordinateManager = obj.GetComponent<CoordinateManager>();
+        }
 
         // gps.x = longitude, gps.y = latitude
         coordinateManager.SetCoordinates(gps.y, gps.x);
