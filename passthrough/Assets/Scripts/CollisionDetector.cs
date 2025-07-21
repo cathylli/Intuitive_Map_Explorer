@@ -10,8 +10,11 @@ public class CollisionDetector : MonoBehaviour
     public TextMeshProUGUI text;
 
     public String SceneName;
+    public GameObject effektPrefab;
+    public AudioSource audioSource;
     
     private CoordinateManager coordinateManager;
+    
 
     void Start()
     {
@@ -26,12 +29,12 @@ public class CollisionDetector : MonoBehaviour
         // Nur auslösen, wenn das Objekt den Tag "contactPoint" hat
         if (!other.CompareTag("contactPoint")) return;
 
-        // Verwende die Weltposition des kollidierten Objekts
-        Vector3 worldHitPoint = other.transform.position;
+        // Verwende die tatsächliche Kollisionsspitze
+        Vector3 hitPoint = other.ClosestPoint(transform.position);
 
         // WICHTIG: Jetzt verwenden wir direkt die Weltposition
         Vector2 gps = GoogleMapsUtils.GetLatLonFromWorldPosition(
-            worldHitPoint,
+            hitPoint,
             transform, // Das Transform der Plane
             lat,
             lon,
@@ -39,8 +42,8 @@ public class CollisionDetector : MonoBehaviour
             640, // textureWidth aus GoogleMapsLoader
             640  // textureHeight aus GoogleMapsLoader
         );
-        
-          GameObject obj = GameObject.FindWithTag("coordinateManager");
+
+        GameObject obj = GameObject.FindWithTag("coordinateManager");
         if (obj != null)
         {
             coordinateManager = obj.GetComponent<CoordinateManager>();
@@ -49,6 +52,16 @@ public class CollisionDetector : MonoBehaviour
         // gps.x = longitude, gps.y = latitude
         coordinateManager.SetCoordinates(gps.y, gps.x);
         text.text = $"GPS: {gps.y:F6}, {gps.x:F6}";
+
+        Instantiate(effektPrefab, hitPoint, Quaternion.identity);
+        audioSource.Play();
+
+        StartCoroutine(LoadSceneWithDelay());
+    }
+
+    private System.Collections.IEnumerator LoadSceneWithDelay()
+    {
+        yield return new WaitForSeconds(2f);
         SceneManager.LoadScene(SceneName);
     }
 }
