@@ -16,8 +16,8 @@ public class StreetViewPanorama : MonoBehaviour
 
     int tileSize = 512;
     int zoom = 3;
-    public int maxX = 8; 
-    public int maxY = 4; 
+    private int maxX = 8; 
+    private int maxY = 4; 
 
     Texture2D panoramaTexture;
 
@@ -170,8 +170,9 @@ public class StreetViewPanorama : MonoBehaviour
             if (www.result == UnityWebRequest.Result.Success)
             {
                 Texture2D tile = DownloadHandlerTexture.GetContent(www);
+                tile = MirrorTextureHorizontal(tile);
                 panoramaTexture.SetPixels(
-                    x * tileSize,
+                    (tilesX - 1 - x) * tileSize,
                     (tilesY - 1 - y) * tileSize,
                     tileSize, tileSize,
                     tile.GetPixels()
