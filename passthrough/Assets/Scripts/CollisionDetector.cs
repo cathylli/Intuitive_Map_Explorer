@@ -5,58 +5,67 @@ using UnityEngine.SceneManagement;
 
 public class CollisionDetector : MonoBehaviour
 {
-    public float lat, lon;
-    public int zoomLevel = 15;
+    public GoogleMapsLoader mapLoader; // Referenz zum GoogleMapsLoader
     public TextMeshProUGUI text;
 
     public String SceneName;
     public GameObject effektPrefab;
     public AudioSource audioSource;
-    
+
     private CoordinateManager coordinateManager;
-    
 
     void Start()
     {
         text.text = "Version 1";
-      
-
-
+        if (mapLoader == null)
+        {
+            mapLoader = FindObjectOfType<GoogleMapsLoader>();
+        }
     }
 
     void OnTriggerEnter(Collider other)
     {
-        // Nur auslösen, wenn das Objekt den Tag "contactPoint" hat
         if (!other.CompareTag("contactPoint")) return;
 
-        // Verwende die tatsächliche Kollisionsspitze
         Vector3 hitPoint = other.ClosestPoint(transform.position);
 
-        // WICHTIG: Jetzt verwenden wir direkt die Weltposition
         Vector2 gps = GoogleMapsUtils.GetLatLonFromWorldPosition(
             hitPoint,
-            transform, // Das Transform der Plane
-            lat,
-            lon,
-            zoomLevel,
-            640, // textureWidth aus GoogleMapsLoader
-            640  // textureHeight aus GoogleMapsLoader
+            transform,
+            mapLoader.latitude,
+            mapLoader.longitude,
+            mapLoader.zoomLevel,
+            mapLoader.mapWidth,
+            mapLoader.mapHeight
         );
 
-        GameObject obj = GameObject.FindWithTag("coordinateManager");
-        if (obj != null)
+        if (mapLoader.zoomLevel < 15)
         {
-            coordinateManager = obj.GetComponent<CoordinateManager>();
+            // Zoom < 15: Karte zentrieren und zoomen
+            mapLoader.latitude = gps.y;
+            mapLoader.longitude = gps.x;
+            mapLoader.zoomLevel = Mathf.Min(mapLoader.zoomLevel + 2, 21); // Zoom um 2 erhöhen, max 21
+            StartCoroutine(mapLoader.LoadGoogleMapImage());
+
+            text.text = $"New Center: {gps.y:F6}, {gps.x:F6}\nZoom: {mapLoader.zoomLevel}";
         }
+        else
+        {
+            // Zoom >= 15: Street View laden
+            GameObject obj = GameObject.FindWithTag("coordinateManager");
+            if (obj != null)
+            {
+                coordinateManager = obj.GetComponent<CoordinateManager>();
+            }
 
-        // gps.x = longitude, gps.y = latitude
-        coordinateManager.SetCoordinates(gps.y, gps.x);
-        text.text = $"GPS: {gps.y:F6}, {gps.x:F6}";
+            coordinateManager.SetCoordinates(gps.y, gps.x);
+            text.text = $"GPS: {gps.y:F6}, {gps.x:F6}";
 
-        Instantiate(effektPrefab, hitPoint, Quaternion.identity);
-        audioSource.Play();
+            Instantiate(effektPrefab, hitPoint, Quaternion.identity);
+            audioSource.Play();
 
-        StartCoroutine(LoadSceneWithDelay());
+            StartCoroutine(LoadSceneWithDelay());
+        }
     }
 
     private System.Collections.IEnumerator LoadSceneWithDelay()
