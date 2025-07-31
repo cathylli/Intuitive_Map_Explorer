@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 public class CollisionDetector : MonoBehaviour
 {
-    public GoogleMapsLoader mapLoader; // Referenz zum GoogleMapsLoader
+    public GoogleMapsLoader mapLoader;
     public TextMeshProUGUI text;
 
     public String SceneName;
@@ -41,17 +41,15 @@ public class CollisionDetector : MonoBehaviour
 
         if (mapLoader.zoomLevel < 15)
         {
-            // Zoom < 15: Karte zentrieren und zoomen
             mapLoader.latitude = gps.y;
             mapLoader.longitude = gps.x;
-            mapLoader.zoomLevel = Mathf.Min(mapLoader.zoomLevel + 2, 21); // Zoom um 2 erhöhen, max 21
+            mapLoader.zoomLevel = Mathf.Min(mapLoader.zoomLevel + 2, 21);
             StartCoroutine(mapLoader.LoadGoogleMapImage());
 
             text.text = $"New Center: {gps.y:F6}, {gps.x:F6}\nZoom: {mapLoader.zoomLevel}";
         }
         else
         {
-            // Zoom >= 15: Street View laden
             GameObject obj = GameObject.FindWithTag("coordinateManager");
             if (obj != null)
             {

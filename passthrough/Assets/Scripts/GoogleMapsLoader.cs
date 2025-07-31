@@ -4,7 +4,7 @@ using UnityEngine.Networking;
 
 public class GoogleMapsLoader : MonoBehaviour
 {
-    public string apiKey = "REDACTED_GOOGLE_API_KEY________________";
+    [SerializeField] private string apiKey = "REDACTED_GOOGLE_API_KEY________________";
     public float latitude = 52.5200f;
     public float longitude = 13.4050f;
 

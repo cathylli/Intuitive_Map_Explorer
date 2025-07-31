@@ -9,7 +9,6 @@ public class StreetViewLocationManager : MonoBehaviour
 
     void Awake()
     {
-        // Singleton-Pattern, damit Instanz beim Szenenwechsel nicht verloren geht
         if (Instance == null)
         {
             Instance = this;

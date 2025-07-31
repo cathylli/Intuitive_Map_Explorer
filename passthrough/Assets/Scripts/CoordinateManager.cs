@@ -12,7 +12,6 @@ public class CoordinateManager : MonoBehaviour
         GameObject existing = GameObject.FindWithTag("coordinateManager");
         if (existing != null && existing != this.gameObject)
         {
-            // Übernehme die Werte ins existierende Objekt
             CoordinateManager other = existing.GetComponent<CoordinateManager>();
             if (other != null)
             {
@@ -21,7 +20,6 @@ public class CoordinateManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        // Falls kein existierendes Objekt, setze Tag und mache persistent
         gameObject.tag = "coordinateManager";
         Instance = this;
         DontDestroyOnLoad(gameObject);

@@ -10,7 +10,7 @@ public class StreetViewPanorama : MonoBehaviour
     public double longitude = 7.701192981003878;
     public int radius = 500;
 
-    string apiKey = "REDACTED_GOOGLE_API_KEY________________"; 
+    [SerializeField] private string apiKey = "REDACTED_GOOGLE_API_KEY________________"; 
     public string panoId; 
     public Material panoramaMaterial;
 
@@ -21,7 +21,6 @@ public class StreetViewPanorama : MonoBehaviour
 
     void Start()
     {
-        // Werte aus dem CoordinateManager lesen (über Tag)
         GameObject cmObj = GameObject.FindWithTag("coordinateManager");
         if (cmObj != null)
         {
@@ -123,7 +122,6 @@ public class StreetViewPanorama : MonoBehaviour
             yield break;
         }
 
-        // 1️⃣ Session Token erstellen
         string sessUrl = $"https://tile.googleapis.com/v1/createSession?key={apiKey}";
         string sessBody = "{\"mapType\":\"streetview\",\"language\":\"de-DE\",\"region\":\"DE\"}";
         UnityWebRequest sessReq = new UnityWebRequest(sessUrl, "POST");
@@ -141,26 +139,20 @@ public class StreetViewPanorama : MonoBehaviour
         var sessJson = JsonUtility.FromJson<SessionResponse>(sessReq.downloadHandler.text);
         string session = sessJson.session;
 
-        // Setze tileSize dynamisch aus der SessionResponse
         tileSize = sessJson.tileWidth;
         Debug.Log($"tileSize dynamisch gesetzt auf: {tileSize}");
 
-        // 2️⃣ Zoom & Tile-Dimensionen berechnen
         int zoom = this.zoom;
-        int maxTilesX = 1 << zoom; // 8 bei zoom 3
-        int tilesY = 1 << (zoom - 1); // 4 bei zoom 3
+        int maxTilesX = 1 << zoom;
+        int tilesY = 1 << (zoom - 1);
 
-        // 3️⃣ Alle verfügbaren Tiles sammeln
         Dictionary<string, Texture2D> tileCache = new Dictionary<string, Texture2D>();
         
-        // Die Google Street View API liefert eine feste Anzahl von X-Tiles für einen bestimmten Zoom-Level,
-        // und diese müssen nicht unbedingt bei 0 anfangen oder lückenlos sein.
-        // Wir müssen alle potenziellen X-Koordinaten durchgehen und dann den tatsächlichen Bereich bestimmen.
         List<int> foundXCoords = new List<int>();
 
         for (int y = 0; y < tilesY; y++)
         {
-            for (int x = 0; x < maxTilesX; x++) // Gehe alle möglichen X-Koordinaten durch
+            for (int x = 0; x < maxTilesX; x++)
             {
                 string url = $"https://tile.googleapis.com/v1/streetview/tiles/{zoom}/{x}/{y}"
                     + $"?session={session}&key={apiKey}&panoId={panoId}";
@@ -171,8 +163,6 @@ public class StreetViewPanorama : MonoBehaviour
                 if (www.result == UnityWebRequest.Result.Success)
                 {
                     Texture2D tile = DownloadHandlerTexture.GetContent(www);
-                    // Die Textur wird gespiegelt, um die korrekte Ausrichtung in Unity zu erhalten.
-                    // Bei Google Street View Tiles sind die x-Koordinaten oft umgekehrt.
                     tile = MirrorTextureHorizontal(tile); 
                     tileCache[$"{x},{y}"] = tile;
                     if (!foundXCoords.Contains(x))
@@ -183,9 +173,7 @@ public class StreetViewPanorama : MonoBehaviour
             }
         }
 
-        foundXCoords.Sort(); // Sortiere die gefundenen X-Koordinaten
-
-        // Berechne die tatsächliche Anzahl der Tiles basierend auf den gefundenen X-Koordinaten
+        foundXCoords.Sort();
         int actualTilesX = foundXCoords.Count;
         Debug.Log($"Gefundene Tiles in X-Richtung: {actualTilesX}");
 
@@ -195,29 +183,22 @@ public class StreetViewPanorama : MonoBehaviour
             yield break;
         }
 
-        // 4️⃣ Erstelle Textur mit korrekter Größe
         int width = tileSize * actualTilesX;
         int height = tileSize * tilesY;
         panoramaTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
         panoramaTexture.wrapMode = TextureWrapMode.Clamp;
 
-        // 5️⃣ Platziere die Tiles in der richtigen Reihenfolge
         for (int y = 0; y < tilesY; y++)
         {
             for (int i = 0; i < actualTilesX; i++)
             {
-                int x = foundXCoords[i]; // Nutze die sortierten, gefundenen X-Koordinaten
+                int x = foundXCoords[i];
                 string key = $"{x},{y}";
                 if (tileCache.ContainsKey(key))
                 {
-                    // Die x-Position für SetPixels muss die inverse der Schleifenvariable 'i' sein,
-                    // da die Texturen von links nach rechts aufgebaut werden, aber die Street View Tiles
-                    // in der API oft umgekehrt sind oder eine spezielle Anordnung erfordern.
-                    // Die y-Position muss ebenfalls umgedreht werden, da Unity (0,0) unten links ist,
-                    // während die Street View Tiles (0,0) oft oben links sind.
                     panoramaTexture.SetPixels(
-                        (actualTilesX - 1 - i) * tileSize, // Invertiere die X-Reihenfolge
-                        (tilesY - 1 - y) * tileSize,       // Invertiere die Y-Reihenfolge
+                        (actualTilesX - 1 - i) * tileSize,
+                        (tilesY - 1 - y) * tileSize,
                         tileSize, 
                         tileSize,
                         tileCache[key].GetPixels()
@@ -232,7 +213,6 @@ public class StreetViewPanorama : MonoBehaviour
 
         panoramaTexture.Apply();
 
-        // 🎥 Renderer & Material setzen
         var renderer = GetComponent<Renderer>();
         if (!renderer)
         {
@@ -267,7 +247,6 @@ public class StreetViewPanorama : MonoBehaviour
         return mirrored;
     }
 
-    // Hilfsklasse zum Deserialisieren des Session-Requests
     [Serializable]
     private class SessionResponse
     {
