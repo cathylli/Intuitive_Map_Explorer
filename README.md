@@ -14,7 +14,7 @@ The project was developed as part of the "Natural User Interface" course, focusi
 ### Setup
 1. Clone the repository:
    ```bash
-   git clone https://gitlab.rz.htw-berlin.de/Catharina.Hoppensack/inmaex.git
+   git clone git@gitlab.rz.htw-berlin.de:Catharina.Hoppensack/inmaex.git
    cd inmaex
    ```
 
