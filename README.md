@@ -15,7 +15,6 @@ The project was developed as part of the "Natural User Interface" course, focusi
 1. Clone the repository:
    ```bash
    git clone git@gitlab.rz.htw-berlin.de:Catharina.Hoppensack/inmaex.git
-   cd inmaex
    ```
 
 2. Open the project in Unity
